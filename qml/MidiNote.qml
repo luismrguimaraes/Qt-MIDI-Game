@@ -1,7 +1,6 @@
 import QtQuick 2.15
 import QtQuick3D 6.7
 import QtQuick3D.Physics
-import MyModule
 import "./keyboardScript.js" as KS
 
 

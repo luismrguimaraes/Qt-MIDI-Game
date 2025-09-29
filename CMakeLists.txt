@@ -1,10 +1,18 @@
 
+
+#qt_add_library(DesignerProjectContent STATIC)
+#qt6_add_qml_module(DesignerProjectContent
+#    URI "DesignerProjectContent"
+#    VERSION 1.0
+#    RESOURCE_PREFIX "/qt/qml"
+#    QML_FILES
+#        "Screen01.ui.qml"
+#        "App.qml"
+#)
+
 cmake_minimum_required(VERSION 3.21.1)
 
-option(LINK_INSIGHT "Link Qt Insight Tracker library" ON)
-option(BUILD_QDS_COMPONENTS "Build design studio components" ON)
-
-project(DesignerProjectApp LANGUAGES CXX)
+project(MidiGame LANGUAGES CXX)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake" "${CMAKE_CURRENT_BINARY_DIR}/libs/QMidi/CMakeFiles/")
 
@@ -29,8 +37,13 @@ qt_standard_project_setup()
 
 
 qt_add_executable(${CMAKE_PROJECT_NAME}
-    App/main.cpp
+    main.cpp
 )
+
+message("PROJECT NAME ${CMAKE_PROJECT_NAME}")
+if(APPLE)
+    set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES MACOSX_BUNDLE TRUE)
+endif()
 
 qt_add_resources(${CMAKE_PROJECT_NAME} "configuration"
     PREFIX "/"
@@ -44,15 +57,21 @@ qt_add_resources(${CMAKE_PROJECT_NAME}
 
 
 qt_add_qml_module(${CMAKE_PROJECT_NAME}
-    URI MyModule
+    URI MidiGame
     VERSION 1.0
     RESOURCE_PREFIX "/qt/qml"
     SOURCES
-        ./audiomidi.cpp ./audiomidi.h
-        ./utils.h
+        Controller.cpp
+        Controller.h
+        AudioManager.h
+        AudioManager.cpp
+        MidiManager.h
+        MidiManager.cpp
+        utils.h
     IMPORTS
         QtQuick3D
     QML_FILES
+        qml/App.qml
         qml/BlackNote.qml
         qml/Keyboard.qml
         qml/MidiNote.qml
@@ -64,8 +83,6 @@ qt_add_qml_module(${CMAKE_PROJECT_NAME}
         qml/KeyExtension.qml
 )
 
-include(qds)
-
 if (BUILD_QDS_COMPONENTS)
     include(qmlcomponents OPTIONAL)
 endif()
@@ -73,6 +90,16 @@ endif()
 if (LINK_INSIGHT)
     include(insight OPTIONAL)
 endif ()
+
+target_link_libraries(MidiGame PRIVATE
+    Qt${QT_VERSION_MAJOR}::Core
+    Qt${QT_VERSION_MAJOR}::Gui
+    Qt${QT_VERSION_MAJOR}::Quick
+    Qt${QT_VERSION_MAJOR}::Quick3D
+    Qt${QT_VERSION_MAJOR}::Qml
+    rtaudio
+    rtmidi
+    QMidi)
 
 include(GNUInstallDirs)
 install(TARGETS ${CMAKE_PROJECT_NAME}

@@ -11,22 +11,29 @@
 #include <QtGui>
 #include <QtQuick3D/qquick3d.h>
 
-#include "autogen/environment.h"
-#include "audiomidi.h"
+#include "Controller.h"
 
 int main(int argc, char *argv[])
 {
-    set_qt_environment();
     QGuiApplication app(argc, argv);
 
     QQmlApplicationEngine engine;
 
-    qRegisterMetaType<Audiomidi::MIDIMessageStruct>("MIDIMessageStruct");
+    qRegisterMetaType<Controller::MIDIMessageStruct>("MIDIMessageStruct");
 
 
-    Audiomidi audioMidi;
-    engine.rootContext()->setContextProperty("audioMidi", &audioMidi);
+    Controller controller;
+    engine.rootContext()->setContextProperty("audioMidi", &controller);
 
+    #if 1
+    QObject::connect(
+        &engine,
+        &QQmlApplicationEngine::objectCreationFailed,
+        &app,
+        []() { QCoreApplication::exit(-1); },
+        Qt::QueuedConnection);
+    engine.loadFromModule("MidiGame", "App");
+    #else
     const QUrl url(mainQmlFile);
     QObject::connect(
                 &engine, &QQmlApplicationEngine::objectCreated, &app,
@@ -41,6 +48,7 @@ int main(int argc, char *argv[])
 
     if (engine.rootObjects().isEmpty())
         return -1;
+#endif
 
     return app.exec();
 }

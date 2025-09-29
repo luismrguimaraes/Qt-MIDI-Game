@@ -1,4 +1,4 @@
-#include "audiomidi.h"
+#include "Controller.h"
 #include <QtCore/qthread.h>
 #include <QQmlComponent>
 #include <QtQml/qqmlapplicationengine.h>
@@ -135,7 +135,7 @@ cleanup:
 bool done;
 static void finish(int ignore){ done = true; }
 
-void inline noteOff(int note, QList<bool> * pressedNotesList, Audiomidi * audioMidiObject){
+void inline noteOff(int note, QList<bool> * pressedNotesList, Controller * ControllerObject){
     auto n = note;
     QThread* thread = noteThreadDic.find(n)->second;
 
@@ -148,10 +148,10 @@ void inline noteOff(int note, QList<bool> * pressedNotesList, Audiomidi * audioM
     noteThreadDic.erase(n);
 
     pressedNotesList->replace(n, false);
-    emit audioMidiObject->pressedNotesListChanged();
+    emit ControllerObject->pressedNotesListChanged();
 }
 
-int midiFun (QThread * audioThread, QList<bool> * pressedNotesList, Audiomidi * audioMidiObject){
+int midiFun (QThread * audioThread, QList<bool> * pressedNotesList, Controller * ControllerObject){
 
     RtMidiIn *midiin = new RtMidiIn();
     std::vector<unsigned char> message;
@@ -191,11 +191,11 @@ int midiFun (QThread * audioThread, QList<bool> * pressedNotesList, Audiomidi * 
                 newThread->start(AUDIO_PRIORITY);
 
                 pressedNotesList->replace(n, true);
-                emit audioMidiObject->pressedNotesListChanged();
+                emit ControllerObject->pressedNotesListChanged();
             }
             else if ( (int)message[0] == 128 ){
                 // Note Off
-                noteOff((int)message[1], pressedNotesList, audioMidiObject);
+                noteOff((int)message[1], pressedNotesList, ControllerObject);
             }
         }
 
@@ -219,28 +219,37 @@ cleanup:
 }
 
 
-void Audiomidi::debug(){
+void Controller::debug(){
     qDebug() << pressedNotesList ;
 }
 
-Audiomidi::Audiomidi(QObject *parent)
+Controller::Controller(QObject *parent)
     : QObject{parent}
 {
+    qDebug() << Q_FUNC_INFO << "CNONTROLLER POINTER" << this;
+
+    _audioManager = new AudioManager(this);
+    _midiManager = new MidiManager(this);
+
+    /*
     auto myThread = midiThread.create(midiFun, &audioThread, &pressedNotesList, this);
     myThread->start(QThread::HighPriority);
 
     for (qsizetype i = 0; i < 128; ++i) {
         pressedNotesList.append(false);
     }
+    */
 
     //readMidiData(":/test.mid");
 
 }
-Audiomidi::~Audiomidi()
+Controller::~Controller()
 {
+    delete _audioManager;
+    delete _midiManager;
 }
 
-void Audiomidi::readMidiData (QString path){
+void Controller::readMidiData (QString path){
     midiMessages.clear();
 
     QMidiFile* midi_file = new QMidiFile();
@@ -321,7 +330,7 @@ void Audiomidi::readMidiData (QString path){
     }
 }
 
-void Audiomidi::allNotesOff(){
+void Controller::allNotesOff(){
     return; // not working
 
     for (int n = 0; n<=127; ++n){

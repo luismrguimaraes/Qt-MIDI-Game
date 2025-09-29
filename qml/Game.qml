@@ -1,5 +1,5 @@
-import QtQuick 6.7
-import MyModule
+import QtQuick
+import QtQuick3D
 
 Node {
     id: game

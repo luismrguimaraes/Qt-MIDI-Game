@@ -1,0 +1,12 @@
+Controller
+    AudioManager
+        RtAudio
+    MidiManager
+        RtMidi
+    GameEngine
+        AudioEngine
+            Oscillator[X]
+                EG
+            
+
+

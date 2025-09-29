@@ -7,7 +7,10 @@
 #include <utils.h>
 #include <QList>
 
-class Audiomidi : public QObject
+#include <AudioManager.h>
+#include <MidiManager.h>
+
+class Controller : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
@@ -16,8 +19,8 @@ class Audiomidi : public QObject
     //Q_PROPERTY(QList<MIDIMessageStruct> midiMessages MEMBER midiMessages NOTIFY midiMessagesChanged)
     Q_PROPERTY(QList<float> midiNotesInfo MEMBER midiNotesInfo NOTIFY midiNotesInfoChanged)
 public:
-    explicit Audiomidi(QObject *parent = nullptr);
-    ~Audiomidi();
+    explicit Controller(QObject *parent = nullptr);
+    ~Controller();
     struct MIDIMessageStruct{
         MIDIMessageStruct(){
             eventTime = -1;
@@ -35,25 +38,32 @@ public:
         qint32 note;
         qint32 status;
 
-        bool operator==(const Audiomidi::MIDIMessageStruct& other) const {
+        bool operator==(const Controller::MIDIMessageStruct& other) const {
             return other.eventTime == eventTime && other.note == note && other.status == status;
         }
     };
+
 public slots:
     void debug();
     void readMidiData (QString filename);
     void allNotesOff();
+
 signals:
     void pressedNotesListChanged();
     void midiNotesInfoChanged();
+
 protected:
     QThread midiThread{};
     QThread audioThread{};
     QList<bool> pressedNotesList;
     QList<MIDIMessageStruct> midiMessages;
     QList<float> midiNotesInfo;
+
+
+    AudioManager* _audioManager{nullptr};
+    MidiManager* _midiManager{nullptr};
 };
 
-Q_DECLARE_METATYPE(Audiomidi::MIDIMessageStruct)
+Q_DECLARE_METATYPE(Controller::MIDIMessageStruct)
 
 #endif // AUDIOMIDI_H
